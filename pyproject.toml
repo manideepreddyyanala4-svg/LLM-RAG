@@ -1,0 +1,33 @@
+# Settings for the checking tools only. This project is not an installable package.
+[tool.pytest.ini_options]
+testpaths = ["test_core.py", "test_api_agent.py", "test_ui.py"]
+addopts = "-q"
+filterwarnings = ["error::pytest.PytestUnhandledThreadExceptionWarning"]  # a crash in a thread is a failure
+
+[tool.coverage.run]
+branch = true
+source = ["."]
+omit = ["test_*.py"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "ASYNC", "PL"]
+# S603: we start our own files only. PLR: limits on arguments and numbers that a reader can judge.
+# SIM905: a word list in one string is easier to read. PLC0415: PostgreSQL is imported only when used.
+ignore = ["S603", "PLR", "SIM905", "PLC0415"]
+
+[tool.ruff.lint.per-file-ignores]
+"test_*.py" = ["S101", "S105", "S106", "S310"]
+
+[tool.mypy]
+disallow_untyped_defs = true
+check_untyped_defs = true
+warn_unused_ignores = true
+exclude = ["^data/", "^var/", "test_.*"]
+
+[tool.bandit]
+exclude_dirs = ["data", "var", ".venv"]
+# B101: assert is fine in tests. B404 and B603: we start only our own files, never a shell.
+skips = ["B101", "B404", "B603"]

@@ -1,26 +1,25 @@
+# Your data. None of this may ever reach GitHub.
+EvidenceOps_Data_Starter/
+data/
+var/
+*.db
+*.db-*
+*.parquet
+*.zip
+*.jsonl
+*.log
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Made by tools
 .venv/
 __pycache__/
-*.py[cod]
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-.env
-.env.*
-*.secret
-data/public/
-data/local/
-data/
-EvidenceOps_Data_Starter/
-.aws/
-*.pem
-*.key
-credentials*.json
-secrets*.json
-*.parquet
-*.pq
-*.zip
-*.db
-*.tmp
-*.log
-*.jsonl
-*.db-*
+.coverage
