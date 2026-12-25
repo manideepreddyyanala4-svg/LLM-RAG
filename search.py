@@ -107,6 +107,7 @@ def take_best(rows: list[dict], limit: int) -> list[dict]:
     """The rows with the highest score. Equal scores keep the order of the documents."""
 
     def score(row: dict) -> float:
+        """What to sort by."""
         return row["score"]
 
     return sorted(rows, key=score, reverse=True)[:limit]

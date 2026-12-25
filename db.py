@@ -234,12 +234,6 @@ def save_vectors(model: str, vectors: dict) -> None:
             connection.execute("INSERT OR REPLACE INTO vectors VALUES (?, ?, ?)", (model, chunk_id, data))
 
 
-def clear_vectors(model: str) -> None:
-    """Forget the vectors of one model only. V1 deleted every model's vectors."""
-    with writing("vectors.db") as connection:
-        connection.execute("DELETE FROM vectors WHERE model=?", (model,))
-
-
 def save_run(kind: str, actor: str, result: dict) -> int:
     """Keep what the AI was asked and what it answered, including refused answers."""
     text = json.dumps(result, ensure_ascii=False)

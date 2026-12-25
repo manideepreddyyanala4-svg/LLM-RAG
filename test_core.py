@@ -376,11 +376,10 @@ def test_a_damaged_backup_leaves_nothing_behind(workspace):
         db.copy_all(workspace / "empty", workspace / "target")
 
 
-def test_n23_clearing_one_model_keeps_the_others():
+def test_n23_the_vectors_of_two_models_live_side_by_side():
     db.save_vectors("old@1", {"a": [1.0]})
     db.save_vectors("new@2", {"a": [2.0]})
-    db.clear_vectors("old@1")
-    assert db.load_vectors("old@1") == {} and db.load_vectors("new@2")["a"].tolist() == [2.0]
+    assert db.load_vectors("old@1")["a"].tolist() == [1.0] and db.load_vectors("new@2")["a"].tolist() == [2.0]
 
 
 def test_n18_a_rejected_question_can_be_raised_again():
