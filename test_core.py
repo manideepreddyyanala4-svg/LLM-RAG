@@ -339,7 +339,7 @@ def test_a_failed_change_saves_nothing():
             connection.execute("INSERT INTO tickets VALUES (1, 'q', 'r', 'pending', 'olga')")
             raise RuntimeError("power cut")
 
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError, match="power cut"):
         fail_half_way()
     assert db.read("tickets.db", "SELECT * FROM tickets") == []
 
