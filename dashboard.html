@@ -1,481 +1,356 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EvidenceOps · Investigation desk</title>
-  <style>
-    :root { color-scheme: light; --ink:#162633; --muted:#5d6e78; --line:#d7e1e3; --blue:#155c75; --pale:#eaf4f5; --paper:#fff; --bg:#f3f6f4; --amber:#a45113; }
-    * { box-sizing:border-box } body { margin:0; font:16px/1.5 system-ui,Segoe UI,sans-serif; background:var(--bg); color:var(--ink) }
-    header { background:#102d3b; color:white; padding:25px max(24px,calc((100vw - 1160px)/2)); }
-    header .eyebrow { letter-spacing:.16em; text-transform:uppercase; font-size:12px; color:#91c7d0 }
-    h1 { margin:4px 0; font-size:clamp(26px,3vw,38px) } header p { margin:0; color:#c9dce0 }
-    main { max-width:1160px; margin:22px auto; padding:0 22px; display:grid; grid-template-columns:190px 1fr; gap:22px }
-    nav { display:flex; flex-direction:column; gap:6px } button { font:inherit; cursor:pointer }
-    nav button { border:0; background:transparent; text-align:left; border-radius:8px; padding:10px 12px; color:var(--ink) }
-    nav button.active, nav button:hover { background:#dceced; color:#123f51 }
-    section { display:none } section.active { display:block } .panel { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; box-shadow:0 2px 12px #193c4809 }
-    h2 { margin:0 0 6px; font-size:24px } h3 { margin:0 0 8px; font-size:17px } .muted, small { color:var(--muted) }
-    label { display:block; font-weight:600; margin:12px 0 6px } input,textarea,select { width:100%; font:inherit; color:var(--ink); border:1px solid #9baeb5; border-radius:7px; padding:9px 11px; background:white }
-    textarea { min-height:110px; resize:vertical } input[type=checkbox] { width:auto; margin-right:7px }
-    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center } .row > input { flex:1; min-width:220px }
-    .primary { border:0; background:var(--blue); color:white; padding:10px 16px; border-radius:7px; margin-top:12px }
-    .secondary { border:1px solid var(--blue); background:white; color:var(--blue); padding:9px 14px; border-radius:7px; margin-top:12px }
-    .primary:hover { background:#0c4259 } .secondary:hover { background:var(--pale) }
-    .item { border-left:3px solid #54a1a5; background:#f8fbfb; padding:11px 14px; margin:10px 0; overflow-wrap:anywhere }
-    .meta { color:var(--blue); font-size:13px; font-weight:700; margin-bottom:5px } pre { white-space:pre-wrap; font:14px/1.55 ui-monospace,Consolas,monospace; margin:8px 0; overflow-wrap:anywhere }
-    #message { min-height:24px; color:var(--amber) } .state { display:inline-block; padding:2px 8px; border-radius:20px; background:#e5efeb }
-    @media(max-width:720px) { main { display:block } nav { flex-direction:row; overflow-x:auto; margin-bottom:18px } nav button { white-space:nowrap } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvidenceOps</title>
+<style>
+:root { --ink: #162633; --soft: #5d6e78; --line: #d3dee1; --blue: #155c75; --page: #f3f6f5; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", "Microsoft JhengHei", sans-serif; background: var(--page); color: var(--ink); }
+header { background: #102d3b; color: white; padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+h1 { margin: 0; font-size: 24px; }
+h2 { margin: 0 0 8px; font-size: 20px; }
+main { max-width: 1000px; margin: 20px auto; padding: 0 16px; }
+nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+section, #login { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+label { display: block; font-weight: 600; margin: 12px 0 4px; }
+input, select, textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid #8fa3aa; border-radius: 6px; background: white; color: var(--ink); }
+input[type="checkbox"] { width: auto; margin-right: 8px; }
+textarea { min-height: 90px; }
+button { font: inherit; cursor: pointer; border: 1px solid var(--blue); border-radius: 6px; padding: 8px 14px; margin: 12px 6px 0 0; background: white; color: var(--blue); }
+button.main, nav button[aria-current="page"] { background: var(--blue); color: white; }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 3px solid #e0912f; outline-offset: 2px; }
+.card { border-left: 3px solid #54a1a5; background: #f7fbfb; padding: 10px 14px; margin: 12px 0; overflow-wrap: anywhere; }
+.card strong { display: block; color: var(--blue); font-size: 14px; }
+.card pre { white-space: pre-wrap; font: inherit; margin: 4px 0; }
+#message { min-height: 24px; color: #9a4a0d; font-weight: 600; }
+.note { color: var(--soft); }
+[hidden] { display: none !important; }
+</style>
 </head>
 <body>
-  <header><div class="eyebrow">Agent Reliability Lab</div><h1>EvidenceOps</h1><p>Mode A: synthetic investigation · Mode B: real UCI steel fault records</p></header>
-  <main>
+<header><h1>EvidenceOps</h1><div><span id="who"></span> <button id="logout" hidden>Log out</button></div></header>
+<main>
+  <p id="message" role="status" aria-live="polite"></p>
+
+  <form id="login">
+    <h2>Log in</h2>
+    <label for="name">Name</label><input id="name" autocomplete="username" required>
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+    <button class="main" type="submit">Log in</button>
+    <p class="note">The login is kept in this tab only and ends when you reload the page.</p>
+  </form>
+
+  <div id="app" hidden>
     <nav aria-label="Sections">
-      <button class="active" data-tab="overview">Overview</button><button data-tab="steel">Real steel data</button><button data-tab="search">Search</button><button data-tab="documents">Documents</button><button data-tab="investigation">Investigation</button><button data-tab="evaluation">Evaluation</button><button data-tab="tickets">Incidents</button><button data-tab="workflow">Workflow</button><button data-tab="ai">AI answers</button>
+      <button data-section="ask">Ask</button><button data-section="agent">Investigate</button>
+      <button data-section="documents">Documents</button><button data-section="tickets">Tickets</button>
+      <button data-section="records">Records</button>
     </nav>
-    <div>
-      <div class="panel"><label for="token">Local access token</label><input id="token" type="password" autocomplete="off" placeholder="EVIDENCEOPS_TOKEN from your CMD session"><label for="operator-token">Operator token</label><input id="operator-token" type="password" autocomplete="off" placeholder="EVIDENCEOPS_OPERATOR_TOKEN"><label for="approval-token">Human approval token</label><input id="approval-token" type="password" autocomplete="off" placeholder="EVIDENCEOPS_APPROVAL_TOKEN"><small>Used only in requests to this local server. This page does not store these tokens.</small><div id="message" role="status" aria-live="polite"></div></div>
-      <section id="overview" class="active"><div class="panel"><h2>Local system overview</h2><p class="muted">Enter the access token above, then load the current evidence, review, and ticket counts. Local model status is shown below.</p><button class="primary" id="overview-go">Refresh status</button><div id="overview-output"></div></div></section>
-      <section id="steel"><div class="panel"><h2>Mode B · real industrial data</h2><p>UCI Steel Plates Faults contains fault observations from a public research dataset. It is unrelated to the synthetic Line B investigation.</p><p class="muted">Download the original files once, then calculate exact counts in Python. No model estimates these numbers.</p><button class="secondary" id="steel-download-go">Download verified UCI files</button><button class="primary" id="steel-go">Calculate fault counts</button><div id="steel-output"></div><p><a href="https://archive.ics.uci.edu/dataset/198/steel+plates+faults" target="_blank" rel="noopener noreferrer">Official UCI dataset page</a> · <a href="https://doi.org/10.24432/C5J88N" target="_blank" rel="noopener noreferrer">Dataset DOI</a></p></div></section>
-      <section id="search"><div class="panel"><h2>Search evidence</h2><p class="muted">English words and Traditional Chinese character pairs. Scores are lexical.</p><label for="question">Question</label><input id="question" placeholder="What changed in model v4?"><label for="method">Ranking method</label><select id="method"><option value="keyword">Keyword overlap</option><option value="bm25">BM25</option></select><label for="search-source">Source filename (optional)</label><input id="search-source" placeholder="sop_v2_en.txt"><label for="search-version">Version (optional)</label><input id="search-version" placeholder="SOP-V2-EN"><label><input id="active-only" type="checkbox" checked> Current or active evidence only (uncheck for history)</label><label><input id="csv" type="checkbox" checked> Include small inspection and deployment CSV records</label><button class="primary" id="search-go">Search</button><div id="search-output"></div></div></section>
-      <section id="documents"><div class="panel"><h2>Documents</h2><button class="secondary" id="documents-go">Refresh inventory</button><button class="secondary" id="dataset-go">Optional Parquet metadata</button><div id="documents-output"></div></div><div class="panel"><h3>Add a local document version</h3><p class="muted">Existing versions remain available. Text is limited to 100 KB; PDFs are limited to 2 MB and need extractable text or installed OCR tools.</p><label for="source">Filename for pasted text</label><input id="source" placeholder="procedure.txt"><label for="version">Version</label><input id="version" placeholder="v1"><label for="doc-text">Paste text</label><textarea id="doc-text"></textarea><button class="primary" id="ingest-go">Add pasted text</button><label for="upload-file">Or choose a .txt or .pdf file</label><input id="upload-file" type="file" accept=".txt,.pdf"><button class="secondary" id="upload-go">Upload selected file</button></div></section>
-      <section id="investigation"><div class="panel"><h2>Operational investigation</h2><p class="muted">Calculated from local synthetic inspection and deployment records.</p><button class="primary" id="investigation-go">Calculate rejection report</button><button class="secondary" id="deployment-go">Compare Line B deployments</button><div id="investigation-output"></div></div></section>
-      <section id="evaluation"><div class="panel"><h2>Retrieval evaluation</h2><p class="muted">The supplied answers and sources are unverified proposals. Open the cited records, type the sources you confirmed, then save each review with the approval token.</p><button class="secondary" id="labels-go">Review labels</button><button class="secondary" id="compare-go">Compare lexical methods</button><div id="labels-output"></div><button class="primary" id="evaluate-go">Evaluate saved reviews</button><div id="evaluation-output"></div></div></section>
-      <section id="tickets"><div class="panel"><h2>Incident drafts</h2><p class="muted">Preparation creates a pending draft. Decisions require the separate human approval token above.</p><label for="ticket-question">Investigation question</label><input id="ticket-question" placeholder="Review the Line B rejection increase"><button class="primary" id="ticket-go">Prepare draft</button><button class="secondary" id="tickets-go">Refresh incidents</button><div id="tickets-output"></div></div></section>
-      <section id="workflow"><div class="panel"><h2>Fixed workflow trace</h2><p class="muted">Two simple Python steps use keyword search and deterministic calculations. The SOP review creates only a pending ticket. No LLM reasoning is claimed.</p><label for="workflow-kind">Workflow</label><select id="workflow-kind"><option value="inspection">Investigate rejection rates</option><option value="deployment">Compare deployments</option><option value="sop_conflict">Review SOP versions and prepare ticket</option></select><label for="workflow-question">Question</label><input id="workflow-question" placeholder="What evidence explains the rejection increase?"><button class="primary" id="workflow-go">Run fixed workflow</button><button class="secondary" id="workflow-history-go">View run history</button><div id="workflow-output"></div><p class="muted">These workflows stay deterministic. The AI answers tab runs the real model.</p></div></section>
-      <section id="ai"><div class="panel"><h2>Grounded answers (local Ollama)</h2><p class="muted">Ask in English or Traditional Chinese. The answer is generated from retrieved evidence only; claims whose citation or quotation cannot be checked are withheld.</p>
-        <button class="secondary" id="ai-status-go">Check models and index</button><button class="secondary" id="ai-index-go">Build missing embeddings</button><div id="ai-status-output"></div>
-        <label for="ai-question">Question</label><input id="ai-question" placeholder="目前 B 線的閾值是多少？">
-        <label for="ai-method">Retrieval method</label><select id="ai-method"><option value="hybrid">Hybrid (keyword + vector)</option><option value="semantic">Semantic vectors</option><option value="bm25">BM25</option><option value="keyword">Keyword overlap</option></select>
-        <label for="ai-dataset">Evidence mode</label><select id="ai-dataset"><option value="synthetic">Mode A · synthetic Line B documents</option><option value="steel">Mode B · real UCI computed summaries</option></select>
-        <button class="primary" id="ai-ask-go">Generate grounded answer</button><button class="secondary" id="ai-compare-go">Compare all four methods</button><div id="ai-output"></div></div>
-        <div class="panel"><h3>Bounded investigation agent</h3><p class="muted">The agent may call only four approved MCP tools, within a fixed step limit. It can prepare a pending incident draft with the operator token, but it can never approve one. Approve or reject in the Incidents tab with the human approval token.</p>
-        <label for="agent-request">Investigation request</label><input id="agent-request" placeholder="Investigate the Line B rejection increase">
-        <label><input id="agent-draft" type="checkbox"> Allow a pending incident draft (sends the operator token)</label>
-        <button class="primary" id="agent-go">Run agent</button><button class="secondary" id="ai-runs-go">Saved AI runs</button><div id="agent-output"></div></div></section>
-    </div>
-  </main>
-  <script>
-    function byId(id) { return document.getElementById(id); }
-    function message(text) { byId('message').textContent = text; }
-    function clear(id) {
-      const output = byId(id);
-      output.replaceChildren();
-      return output;
+
+    <section id="ask">
+      <h2>Ask the evidence</h2>
+      <label for="question">Question (English or Traditional Chinese)</label><input id="question">
+      <label for="method">Search method</label>
+      <select id="method">
+        <option value="hybrid">Hybrid: words and meaning</option><option value="rerank">Hybrid, then reranked</option>
+        <option value="vector">Meaning only</option><option value="bm25">BM25</option><option value="keyword">Keyword</option>
+      </select>
+      <label for="dataset">Evidence</label>
+      <select id="dataset">
+        <option value="synthetic">Mode A: SOPs, records and uploads</option>
+        <option value="steel">Mode B: real UCI steel faults</option>
+      </select>
+      <label><input id="history" type="checkbox">Also search old versions</label>
+      <button class="main" id="ask-button">Answer with AI</button><button id="search-button">Search only</button>
+      <div id="ask-output"></div>
+    </section>
+
+    <section id="agent" hidden>
+      <h2>Investigation agent</h2>
+      <p class="note">It may use four tools, at most six steps, and it cannot approve anything.</p>
+      <label for="request">What should be investigated?</label><input id="request">
+      <label><input id="draft" type="checkbox">Allow one pending ticket (operator only)</label>
+      <button class="main" id="agent-button">Investigate</button><button id="runs-button">Earlier AI runs</button>
+      <div id="agent-output"></div>
+    </section>
+
+    <section id="documents" hidden>
+      <h2>Documents</h2>
+      <label for="file">Text or PDF file</label><input id="file" type="file" accept=".txt,.pdf">
+      <label for="version">Version name</label><input id="version" placeholder="v1">
+      <button class="main" id="upload-button">Upload</button><button id="documents-button">Show documents</button>
+      <div id="documents-output"></div>
+    </section>
+
+    <section id="tickets" hidden>
+      <h2>Incident tickets</h2>
+      <label for="ticket-text">New ticket</label><input id="ticket-text">
+      <button class="main" id="ticket-button">Prepare ticket</button><button id="tickets-button">Show tickets</button>
+      <div id="tickets-output"></div>
+    </section>
+
+    <section id="records" hidden>
+      <h2>Records and status</h2>
+      <button class="main" id="report-button">Calculate report</button><button id="steel-button">Steel fault counts</button>
+      <button id="status-button">System status</button><button id="models-button">Models</button>
+      <div id="records-output"></div>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+let token = "";
+
+function byId(id) { return document.getElementById(id); }
+function say(text) { byId("message").textContent = text; }
+
+// textContent never runs HTML, so text from a document cannot become code.
+function addCard(parent, title, text) {
+  const card = document.createElement("div");
+  const heading = document.createElement("strong");
+  const body = document.createElement("pre");
+  card.className = "card";
+  heading.textContent = title;
+  body.textContent = text;
+  card.append(heading, body);
+  parent.append(card);
+  return card;
+}
+
+function addButton(parent, label, action) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.addEventListener("click", action);
+  parent.append(button);
+}
+
+function empty(id) {
+  byId(id).replaceChildren();
+  return byId(id);
+}
+
+// Send one request. Returns the JSON reply, or null after showing the problem.
+async function call(method, path, data) {
+  const options = { method: method, headers: { Authorization: "Bearer " + token } };
+  if (data instanceof Blob) {
+    options.body = data;
+    options.headers["Content-Type"] = "application/octet-stream";
+  } else if (data) {
+    options.body = JSON.stringify(data);
+    options.headers["Content-Type"] = "application/json";
+  }
+  say("Working…");
+  try {
+    const response = await fetch(path, options);
+    const isJson = (response.headers.get("Content-Type") || "").includes("json");
+    const reply = isJson ? await response.json() : { detail: "The server failed" };
+    if (response.ok) {
+      say("Ready");
+      return reply;
     }
-    function item(parent, title, text) {
-      const box = document.createElement('div');
-      const heading = document.createElement('div');
-      const body = document.createElement('pre');
-      box.className = 'item';
-      heading.className = 'meta';
-      heading.textContent = title;
-      body.textContent = text;
-      box.append(heading, body);
-      parent.append(box);
-      return box;
-    }
-    function button(parent, label, action) {
-      const control = document.createElement('button');
-      control.className = 'secondary';
-      control.textContent = label;
-      control.onclick = action;
-      parent.append(control);
-    }
-    // fetch() can send the access token header; a plain link or window.open cannot.
-    async function downloadOriginal(source, version) {
-      const query = new URLSearchParams({source: source, version: version});
-      try {
-        const response = await fetch(`/api/documents/file?${query}`, {
-          headers: {'X-Evidenceops-Token': byId('token').value}
-        });
-        if (!response.ok) throw Error(`Download failed: ${response.status}`);
-        const url = URL.createObjectURL(await response.blob());
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = source;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        message('Download ready');
-      } catch (error) { message(error.message); }
-    }
-    async function call(path, method='GET', data=null, approval=false, operator=false) {
-      message('Working…');
-      const headers = {'X-Evidenceops-Token': byId('token').value};
-      if (approval) headers['X-Approval-Token'] = byId('approval-token').value;
-      if (operator) headers['X-Operator-Token'] = byId('operator-token').value;
-      let body;
-      if (data !== null) body = JSON.stringify(data);
-      if (data === null && method === 'POST') body = '{}';
-      if (body !== undefined) headers['Content-Type'] = 'application/json';
-      try {
-        const response = await fetch(path, {
-          method: method,
-          headers: headers,
-          body: body
-        });
-        const result = await response.json();
-        if (!response.ok) {
-          throw Error(typeof result.detail === 'string' ? result.detail : JSON.stringify(result.detail));
-        }
-        message('Ready');
-        return result;
-      } catch (error) {
-        message(error.message);
-        return null;
-      }
-    }
-    for (const tab of document.querySelectorAll('nav button')) {
-      tab.onclick = function () {
-        for (const node of document.querySelectorAll('nav button, section')) node.classList.remove('active');
-        tab.classList.add('active');
-        byId(tab.dataset.tab).classList.add('active');
-      };
-    }
-    byId('overview-go').onclick = async function () {
-      const output = clear('overview-output');
-      const data = await call('/api/overview');
-      if (!data) return;
-      item(output, 'Current local records',
-           `Evidence chunks: ${data.evidence_chunks}\nQuestions: ${data.questions}\nReviewed questions: ${data.reviewed_questions}\nTickets: ${data.tickets}\nPending tickets: ${data.pending_tickets}`);
-      item(output, 'Local AI', data.ai_configured ? 'Configured on this server; open the AI answers tab' : 'Not configured; set EVIDENCEOPS_AI_ENABLED=1');
-    };
-    byId('steel-download-go').onclick = async function () {
-      const data = await call('/api/steel/download', 'POST', null, false, true);
-      if (data) { message(`Verified UCI files: ${data.saved.join(', ')}`); byId('steel-go').click(); }
-    };
-    byId('steel-go').onclick = async function () {
-      const output = clear('steel-output');
-      const data = await call('/api/steel');
-      if (!data) return;
-      item(output, 'Verified original records', `${data.records} fault records · ${data.feature_names.length} measured features · ${data.columns} total columns · ${data.missing_values} missing values`);
-      for (const row of data.categories) item(output, row.name, `${row.records} records · ${row.percent}% of fault records`);
-      item(output, 'Largest category', `${data.largest.name}: ${data.largest.records} records`);
-      item(output, 'Measured features', data.feature_names.join(', '));
-      item(output, 'What these records cannot show', 'The dataset contains no fault-free plates. It cannot establish a factory-wide fault rate, production trend, defect cause, or model deployment outcome.');
-      item(output, 'Source and license', `${data.citation}\n${data.license}\nRaw data SHA-256: ${data.sha256}`);
-    };
-    byId('search-go').onclick = async function () {
-      const output = clear('search-output');
-      const query = {question: byId('question').value, include_csv: byId('csv').checked,
-                     active_only: byId('active-only').checked, method: byId('method').value};
-      if (byId('search-source').value.trim()) query.source = byId('search-source').value.trim();
-      if (byId('search-version').value.trim()) query.version = byId('search-version').value.trim();
-      const data = await call('/api/search', 'POST', query);
-      if (!data) return;
-      if (!data.results.length) item(output, 'No matching evidence', 'Try a different keyword.');
-      for (const row of data.results) {
-        const title = `${row.source} · ${row.location} · ${data.method} score ${row.score} · ${row.version || 'unknown version'} · ${row.status || 'CSV record'}`;
-        item(output, title, row.text);
-      }
-    };
-    byId('documents-go').onclick = async function () {
-      const output = clear('documents-output');
-      const data = await call('/api/documents');
-      if (!data) return;
-      for (const row of data.documents) {
-        const details = `SHA-256: ${row.hash || 'CSV record'}\nChanged: ${row.changed_from_previous}\nExact duplicate of: ${row.duplicate_of || 'none'}`;
-        const box = item(output, `${row.source} · ${row.version} · ${row.status}`, details);
-        if (['CURRENT', 'OLD', 'DELETED'].includes(row.status)) {
-          button(box, 'History', async function () {
-            const query = new URLSearchParams({source: row.source, version: row.version});
-            const history = await call(`/api/documents/history?${query}`);
-            if (!history) return;
-            const lines = history.events.map(event => `${event.at} ${event.action}`);
-            item(box, 'Document events', lines.join('\n') || 'No events recorded before migration');
-          });
-        }
-        if (row.status === 'CURRENT' || row.status === 'OLD') {
-          if (row.downloadable) {
-            button(box, 'Download original', function () { downloadOriginal(row.source, row.version); });
-          }
-          button(box, 'Soft-delete this version', async function () {
-            if (!confirm(`Soft-delete ${row.source} ${row.version}?`)) return;
-            const deleted = await call('/api/documents', 'DELETE', {source: row.source, version: row.version}, false, true);
-            if (deleted) byId('documents-go').click();
-          });
-        }
-        if (row.status === 'DELETED') {
-          button(box, 'Restore as current', async function () {
-            if (!confirm(`Restore ${row.source} ${row.version} as current?`)) return;
-            const restored = await call('/api/documents/restore', 'POST',
-                                        {source: row.source, version: row.version}, false, true);
-            if (restored) byId('documents-go').click();
-          });
-        }
-      }
-    };
-    byId('dataset-go').onclick = async function () {
-      const output = clear('documents-output');
-      const data = await call('/api/dataset');
-      if (!data) return;
-      if (!data.files.length) item(output, 'No optional Parquet files', 'The synthetic and UCI demos do not need Parquet.');
-      for (const row of data.files) item(output, `${row.source} · ${row.rows.toLocaleString()} rows`, row.columns.join(', '));
-    };
-    byId('ingest-go').onclick = async function () {
-      const input = {source: byId('source').value, version: byId('version').value, text: byId('doc-text').value};
-      const data = await call('/api/documents', 'POST', input, false, true);
-      if (data) byId('documents-go').click();
-    };
-    byId('upload-go').onclick = async function () {
-      const file = byId('upload-file').files[0];
-      if (!file) { message('Choose a text or PDF file first.'); return; }
-      const query = new URLSearchParams({source: file.name, version: byId('version').value});
-      try {
-        const response = await fetch(`/api/documents/upload?${query}`, {
-          method: 'POST',
-          headers: {'X-Evidenceops-Token': byId('token').value,
-                    'X-Operator-Token': byId('operator-token').value},
-          body: file
-        });
-        const result = await response.json();
-        if (!response.ok) throw Error(result.detail || `Upload failed: ${response.status}`);
-        message(`Document ${result.status}`);
-        byId('documents-go').click();
-      } catch (error) { message(error.message); }
-    };
-    byId('investigation-go').onclick = async function () {
-      const output = clear('investigation-output');
-      const data = await call('/api/investigation');
-      if (data) item(output, 'Report with source references', data.report);
-    };
-    byId('deployment-go').onclick = async function () {
-      const output = clear('investigation-output');
-      const data = await call('/api/workflow', 'POST',
-                              {question: 'Compare Line B v3 and v4 deployments', kind: 'deployment'});
-      if (!data) return;
-      item(output, 'Deployment comparison with source references', data.report);
-    };
-    byId('labels-go').onclick = async function () {
-      const output = clear('labels-output');
-      const data = await call('/api/evaluation');
-      if (!data) return;
-      for (const row of data.questions) {
-        const status = data.reviewed_ids.includes(row.question_id) ? 'reviewed' : 'needs review';
-        const box = item(output, `${row.question_id} · ${status}`, row.question);
-        if (data.reviewed_sources[row.question_id]) {
-          item(box, 'Previously reviewed sources', data.reviewed_sources[row.question_id]);
-        }
-        item(box, 'Supplied proposal — unverified',
-             `Answer: ${row.expected_answer || 'not supplied'}\nSources: ${row.expected_source}`);
-        const picker = document.createElement('select');
-        picker.setAttribute('aria-label', `Source to inspect for ${row.question_id}`);
-        for (const source of data.source_options) {
-          const option = document.createElement('option');
-          option.value = source;
-          option.textContent = source;
-          picker.append(option);
-        }
-        box.append(picker);
-        const passages = document.createElement('div');
-        button(box, 'Show source evidence', function () {
-          passages.replaceChildren();
-          for (const record of data.evidence) {
-            if (record.source === picker.value) {
-              item(passages, `${record.source} · ${record.location} · ${record.status || 'CSV record'}`,
-                   record.text);
-            }
-          }
-        });
-        box.append(passages);
-        const input = document.createElement('input');
-        input.placeholder = 'Type confirmed source filenames, separated by ;';
-        input.setAttribute('aria-label', `Confirmed sources for ${row.question_id}`);
-        box.append(input);
-        const checkLabel = document.createElement('label');
-        const checked = document.createElement('input');
-        checked.type = 'checkbox';
-        checkLabel.append(checked, document.createTextNode(' I inspected the supporting evidence'));
-        box.append(checkLabel);
-        button(box, 'Save my reviewed sources', async function () {
-          if (!checked.checked) {
-            message('Inspect the evidence and check the confirmation box first.');
-            return;
-          }
-          const review = {question_id: row.question_id, expected_source: input.value, confirmed: true};
-          const saved = await call('/api/labels/review', 'POST', review, true);
-          if (saved) byId('labels-go').click();
-        });
-      }
-    };
-    byId('evaluate-go').onclick = async function () {
-      const output = clear('evaluation-output');
-      const data = await call('/api/evaluation', 'POST');
-      if (!data) return;
-      item(output, 'Reviewed source retrieval', `Top 1: ${data.top1}/${data.total} (${data.top1_percent}%)\nTop 3 any-source hits: ${data.top3}/${data.total} (${data.top3_percent}%)\nSkipped: ${data.skipped}`);
-      for (const row of data.details) {
-        if (row.top1 && row.top3) continue;
-        const retrieved = row.results.map(result => result.source + ' ' + result.location).join(', ');
-        item(output, `${row.id} · top1 ${row.top1} · top3 ${row.top3}`,
-             `${row.question}\nExpected: ${row.expected.join(', ')}\nRetrieved: ${retrieved}`);
-      }
-      button(output, 'Download reviewed JSON', function () {
-        const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)],
-                                               {type: 'application/json'}));
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'evidenceops-reviewed-retrieval.json';
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    say(typeof reply.detail === "string" ? reply.detail : reply.detail.map(d => d.field + ": " + d.problem).join("; "));
+    if (response.status === 401) showLogin();
+  } catch (error) {
+    say("The server cannot be reached");
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- login and sections
+
+function showLogin() {
+  token = "";
+  byId("app").hidden = true;
+  byId("logout").hidden = true;
+  byId("login").hidden = false;
+  byId("who").textContent = "";
+}
+
+byId("login").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  const reply = await call("POST", "/v1/login", { name: byId("name").value, password: byId("password").value });
+  byId("password").value = "";
+  if (!reply) return;
+  token = reply.token;
+  byId("who").textContent = reply.name + " (" + reply.role + ")";
+  byId("login").hidden = true;
+  byId("logout").hidden = false;
+  byId("app").hidden = false;
+  showSection("ask");
+});
+
+byId("logout").addEventListener("click", async function () {
+  await call("POST", "/v1/logout", {});
+  showLogin();
+});
+
+function showSection(name) {
+  for (const section of document.querySelectorAll("section")) section.hidden = section.id !== name;
+  for (const button of document.querySelectorAll("nav button")) {
+    if (button.dataset.section === name) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  }
+}
+for (const button of document.querySelectorAll("nav button")) {
+  button.addEventListener("click", function () { showSection(button.dataset.section); });
+}
+
+// Connect a button to its work, and block a second click while it is running.
+function onClick(id, work) {
+  byId(id).addEventListener("click", async function () {
+    byId(id).disabled = true;
+    await work();
+    byId(id).disabled = false;
+  });
+}
+
+// ---------------------------------------------------------------- ask and investigate
+
+function showPassages(output, passages) {
+  for (const row of passages) {
+    const name = [row.citation, row.source, row.version, row.location].filter(Boolean).join(" · ");
+    addCard(output, name + (row.warning ? " · WARNING: " + row.warning : ""), row.text);
+  }
+}
+
+function showAnswer(output, data) {
+  addCard(output, "Answer: " + data.status, data.answer);
+  for (const claim of data.claims) {
+    const title = (data.status === "answered" ? "Checked claim, " : "NOT SHOWN AS AN ANSWER, claim ") + claim.citation;
+    addCard(output, title, claim.text + "\nQuote: " + claim.quote);
+  }
+  if (data.problems.length) addCard(output, "Why it was withheld", data.problems.join("\n"));
+  showPassages(output, data.evidence);
+  for (const row of data.left_out) addCard(output, "Left out: " + row.source + " · " + row.reason, row.text);
+  if (data.search) {
+    const how = "Search: " + data.search.used + (data.search.fallback ? " (fallback: " + data.search.fallback + ")" : "");
+    addCard(output, "How", how + "\nModel: " + data.model + "\nSearch " + data.search_ms + " ms, answer " + data.answer_ms + " ms");
+  }
+}
+
+function questionBody() {
+  return { question: byId("question").value, method: byId("method").value,
+           dataset: byId("dataset").value, history: byId("history").checked };
+}
+
+onClick("ask-button", async function () {
+  const output = empty("ask-output");
+  const data = await call("POST", "/v1/ask", questionBody());
+  if (data) showAnswer(output, data);
+});
+
+onClick("search-button", async function () {
+  const output = empty("ask-output");
+  const data = await call("POST", "/v1/search", questionBody());
+  if (!data) return;
+  addCard(output, "Method used: " + data.used, data.fallback || data.results.length + " of " + data.searched + " passages");
+  showPassages(output, data.results);
+});
+
+onClick("agent-button", async function () {
+  const output = empty("agent-output");
+  const data = await call("POST", "/v1/agent", { request: byId("request").value, draft: byId("draft").checked });
+  if (!data) return;
+  data.steps.forEach(function (step, index) {
+    addCard(output, "Step " + (index + 1) + ": " + step.action + (step.ok ? "" : " (failed)"), JSON.stringify(step.output, null, 1));
+  });
+  if (data.ticket) addCard(output, "Pending ticket " + data.ticket.id, "A person with the approver role must decide.");
+  addCard(output, "Why it stopped", data.stopped);
+  showAnswer(output, data);
+});
+
+onClick("runs-button", async function () {
+  const output = empty("agent-output");
+  const data = await call("GET", "/v1/runs");
+  if (data) for (const run of data.items) addCard(output, "Run " + run.id + " · " + run.status + " · " + run.actor + " · " + run.at, run.question);
+});
+
+// ---------------------------------------------------------------- documents
+
+onClick("upload-button", async function () {
+  const file = byId("file").files[0];
+  if (!file) { say("Choose a file first"); return; }
+  const query = new URLSearchParams({ name: file.name, version: byId("version").value });
+  const data = await call("POST", "/v1/documents?" + query, file);
+  if (data) { await showDocuments(); say("Upload: " + data.result + ", " + data.status + ", " + data.passages + " passages"); }
+});
+
+async function download(row) {
+  const query = new URLSearchParams({ source: row.source, version: row.version });
+  const response = await fetch("/v1/documents/file?" + query, { headers: { Authorization: "Bearer " + token } });
+  if (!response.ok) { say("The file cannot be downloaded"); return; }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(await response.blob());
+  link.download = row.source;
+  link.click();
+  setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+}
+
+async function showDocuments() {
+  const output = empty("documents-output");
+  const data = await call("GET", "/v1/documents?limit=100");
+  if (!data) return;
+  if (!data.items.length) addCard(output, "No uploads yet", "Uploaded files appear here.");
+  for (const row of data.items) {
+    const card = addCard(output, row.source + " · " + row.version, row.status);
+    const action = row.status === "DELETED" ? "restore" : "delete";
+    if (action === "delete") addButton(card, "Download", function () { download(row); });
+    addButton(card, action === "delete" ? "Delete" : "Restore", async function () {
+      const done = await call("POST", "/v1/documents/change", { source: row.source, version: row.version, action: action });
+      if (done) await showDocuments();
+    });
+    addButton(card, "History", async function () {
+      const history = await call("GET", "/v1/documents/events?" + new URLSearchParams({ source: row.source, version: row.version }));
+      if (history) addCard(card, "History", history.items.map(e => e.at + " " + e.action + " by " + e.actor).join("\n"));
+    });
+  }
+}
+onClick("documents-button", showDocuments);
+
+// ---------------------------------------------------------------- tickets
+
+async function showTickets() {
+  const output = empty("tickets-output");
+  const data = await call("GET", "/v1/tickets?limit=100");
+  if (!data) return;
+  for (const ticket of data.items) {
+    const card = addCard(output, "Ticket " + ticket.id + " · " + ticket.state + " · by " + ticket.created_by, ticket.question);
+    const choices = { pending: ["approved", "rejected"], approved: ["completed"] }[ticket.state] || [];
+    for (const decision of choices) {
+      addButton(card, "Mark " + decision, async function () {
+        if (await call("POST", "/v1/tickets/" + ticket.id + "/decision", { decision: decision })) await showTickets();
       });
-    };
-    byId('compare-go').onclick = async function () {
-      const output = clear('evaluation-output');
-      const data = await call('/api/experiments');
-      if (!data) return;
-      item(output, 'Lexical comparison', 'Ranks and timings only; no accuracy claim.');
-      for (const row of data.results) {
-        const matches = row.results.map(result => `#${result.rank} ${result.source} ${result.location}: ${result.score}`);
-        const status = row.failure || (row.reviewed ? 'reviewed source hit' : 'unreviewed — unscored');
-        item(output, `${row.id} · ${row.method} · ${row.elapsed_ms} ms · ${status}`,
-             matches.join('\n') || 'No matches');
-      }
-    };
-    async function ticketAction(row, decision) {
-      if (!confirm(`${decision} ticket #${row.id}?`)) return;
-      const changed = await call(`/api/tickets/${row.id}/${decision}`, 'POST', null, true);
-      if (changed) byId('tickets-go').click();
     }
-    byId('tickets-go').onclick = async function () {
-      const output = clear('tickets-output');
-      const data = await call('/api/tickets');
-      if (!data) return;
-      for (const row of data.tickets) {
-        const box = item(output, `#${row.id} · ${row.state}`, row.question);
-        if (row.state === 'pending') {
-          button(box, 'Approve', function () { ticketAction(row, 'approved'); });
-          button(box, 'Reject', function () { ticketAction(row, 'rejected'); });
-        }
-        if (row.state === 'approved') {
-          button(box, 'Complete', function () { ticketAction(row, 'completed'); });
-        }
-        button(box, 'History', async function () {
-          const history = await call(`/api/tickets/${row.id}/history`);
-          if (!history) return;
-          const lines = [];
-          for (const event of history.events) {
-            lines.push(`${event.at} ${event.old_state || 'new'} → ${event.new_state} (${event.actor})`);
-          }
-          item(box, 'Audit trail', lines.join('\n'));
-        });
-      }
-    };
-    byId('ticket-go').onclick = async function () {
-      const data = await call('/api/tickets', 'POST', {question: byId('ticket-question').value}, false, true);
-      if (data) byId('tickets-go').click();
-    };
-    byId('workflow-go').onclick = async function () {
-      const output = clear('workflow-output');
-      const kind = byId('workflow-kind').value;
-      const data = await call('/api/workflow', 'POST', {question: byId('workflow-question').value,
-                                                       kind: kind}, false, kind === 'sop_conflict');
-      if (!data) return;
-      item(output, 'Tool trace', data.trace.join(' → '));
-      for (const row of data.evidence) item(output, `${row.source} · ${row.location}`, row.text);
-      item(output, 'Calculated report', data.report);
-      if (data.missing && data.missing.length) item(output, 'Missing information', data.missing.join('\n'));
-      if (data.ticket) item(output, `Ticket #${data.ticket.id}`, `State: ${data.ticket.state}`);
-    };
-    function showAnswer(output, data) {
-      item(output, `Answer · ${data.status} · ${data.method} retrieval · ${data.model}`, data.answer);
-      for (const claim of data.claims) {
-        item(output, `Claim cites ${claim.citation}`, `${claim.text}\nVerified quotation: ${claim.quote}`);
-      }
-      for (const claim of data.withheld_claims || []) {
-        item(output, `Withheld claim (cites ${claim.citation})`, `${claim.text}\nQuoted: ${claim.quote}`);
-      }
-      if (data.citation_errors.length) item(output, 'Citation problems', data.citation_errors.join('\n'));
-      if (data.unsupported_claims.length) item(output, 'Claims the checker rejected', `Claim numbers: ${data.unsupported_claims.join(', ')}`);
-      for (const row of data.evidence) {
-        const box = item(output, `${row.citation_id} · ${row.source} · ${row.location} · ${row.version || 'unknown version'}`, row.text);
-        // Only uploaded documents (status CURRENT) keep their original file.
-        if (row.status === 'CURRENT') {
-          button(box, 'Download original file', function () { downloadOriginal(row.source, row.version); });
-        }
-      }
-      for (const row of data.excluded_evidence || []) {
-        item(output, `Excluded · ${row.source} · ${row.location}`, `${row.reason}\n\n${row.text}`);
-      }
-      item(output, 'Measured timings and models',
-           `Retrieval: ${data.retrieval_ms} ms\nEmbedding index: ${data.index_ms} ms\nGeneration: ${data.inference_ms} ms\nCitation check: ${data.verification_ms} ms\nChunks searched: ${data.chunks_searched}\nEmbedding model: ${data.embedding_model || 'not used'}\nVector dimensions: ${data.dimensions || 'not used'}\nSaved run: ${data.run_id}`);
-      item(output, 'Verification note', data.verification);
-    }
-    byId('ai-status-go').onclick = async function () {
-      const output = clear('ai-status-output');
-      const data = await call('/api/ai/status');
-      if (!data) return;
-      item(output, 'Configured local models',
-           `Generation: ${data.generation_installed}\nEmbedding: ${data.embedding_installed}\nEndpoint: ${data.endpoint}\nTimeout: ${data.timeout} s`);
-      item(output, 'Stored vector index',
-           `Evidence chunks: ${data.chunks}\nVectors cached: ${data.vectors_cached}\nChunks without vectors: ${data.chunks_without_vectors}\nDimensions: ${data.dimensions || 'none stored yet'}`);
-    };
-    byId('ai-index-go').onclick = async function () {
-      const output = clear('ai-status-output');
-      const data = await call('/api/ai/index', 'POST', null, false, true);
-      if (!data) return;
-      item(output, 'Embedding index updated',
-           `Model: ${data.model_key}\nDimensions: ${data.dimensions}\nChunks: ${data.chunks}\nNewly embedded: ${data.embedded}\nReused from cache: ${data.reused}`);
-    };
-    byId('ai-ask-go').onclick = async function () {
-      const output = clear('ai-output');
-      const data = await call('/api/ask', 'POST', {question: byId('ai-question').value, method: byId('ai-method').value, dataset: byId('ai-dataset').value});
-      if (data) showAnswer(output, data);
-    };
-    byId('ai-compare-go').onclick = async function () {
-      const output = clear('ai-output');
-      const data = await call('/api/retrieval/compare', 'POST', {question: byId('ai-question').value, dataset: byId('ai-dataset').value});
-      if (!data) return;
-      for (const row of data.comparison) {
-        const lines = row.ranking.map(hit => `#${hit.rank} ${hit.source} ${hit.location} · score ${hit.fusion_score ?? hit.score}`);
-        item(output, `${row.method} · retrieval ${row.retrieval_ms} ms · index ${row.index_ms} ms`,
-             lines.join('\n') || 'No results');
-      }
-      item(output, 'How to read this', data.note);
-    };
-    byId('agent-go').onclick = async function () {
-      const output = clear('agent-output');
-      const draft = byId('agent-draft').checked;
-      const data = await call('/api/agent', 'POST', {request: byId('agent-request').value}, false, draft);
-      if (!data) return;
-      item(output, `Agent steps: ${data.steps_used} of ${data.step_limit} · stopped because ${data.stopped_because}`,
-           `Tools this run was allowed to use:\n${data.tools_approved.join('\n')}`);
-      let number = 0;
-      for (const step of data.steps) {
-        number += 1;
-        item(output, `Step ${number} · ${step.tool} · ${step.ok ? 'succeeded' : 'refused or failed'}`,
-             `Arguments: ${JSON.stringify(step.arguments)}\nResult: ${JSON.stringify(step.output, null, 1)}`);
-      }
-      if (data.ticket) {
-        const box = item(output, `Prepared incident draft #${data.ticket.id}`, `State: ${data.ticket.state}\nApprove or reject it in the Incidents tab.`);
-        button(box, 'Go to Incidents', function () {
-          document.querySelector('nav button[data-tab=tickets]').click();
-          byId('tickets-go').click();
-        });
-      }
-      item(output, 'Human approval', data.approval);
-      showAnswer(output, data);
-    };
-    byId('ai-runs-go').onclick = async function () {
-      const output = clear('agent-output');
-      const data = await call('/api/ai/runs');
-      if (!data) return;
-      if (!data.runs.length) item(output, 'No saved AI runs', 'Generate an answer or run the agent first.');
-      for (const run of data.runs) {
-        item(output, `#${run.run_id} · ${run.kind} · ${run.status} · ${run.at}`,
-             `Question: ${run.question}\nAnswer: ${run.answer}\nModel: ${run.model}\nSteps used: ${run.steps_used ?? 'not an agent run'}`);
-      }
-    };
-    byId('workflow-history-go').onclick = async function () {
-      const output = clear('workflow-output');
-      const data = await call('/api/workflows/history');
-      if (!data) return;
-      if (!data.runs.length) item(output, 'No saved workflow runs', 'Run a fixed workflow first.');
-      for (const run of data.runs) {
-        item(output, `#${run.id} · ${run.kind} · ${run.at}`, run.report);
-        item(output, 'Recorded steps', run.trace.join(' → '));
-      }
-    };
-  </script>
+    addButton(card, "History", async function () {
+      const details = await call("GET", "/v1/tickets/" + ticket.id);
+      if (details) addCard(card, "History", details.events.map(e => e.at + " " + e.state + " by " + e.actor).join("\n"));
+    });
+  }
+}
+onClick("tickets-button", showTickets);
+onClick("ticket-button", async function () {
+  if (await call("POST", "/v1/tickets", { request: byId("ticket-text").value })) await showTickets();
+});
+
+// ---------------------------------------------------------------- records
+
+function onShow(id, path, title, makeText) {
+  onClick(id, async function () {
+    const output = empty("records-output");
+    const data = await call("GET", path);
+    if (data) addCard(output, title, makeText(data));
+  });
+}
+function asLines(data) {
+  return Object.entries(data).map(([key, value]) => key + ": " + (typeof value === "object" ? JSON.stringify(value) : value)).join("\n");
+}
+onShow("report-button", "/v1/report", "Calculated report", data => data.report);
+onShow("steel-button", "/v1/steel", "UCI Steel Plates Faults", data => data.records + " records\n" + asLines(data.counts) + "\n\n" + data.credit);
+onShow("status-button", "/v1/overview", "System status", asLines);
+onShow("models-button", "/v1/models", "Models", asLines);
+</script>
 </body>
 </html>
