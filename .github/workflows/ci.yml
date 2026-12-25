@@ -1,0 +1,52 @@
+name: Checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: pgvector/pgvector:1.0.0-pg18-trixie
+        env:
+          POSTGRES_USER: evidenceops
+          POSTGRES_PASSWORD: only-for-this-test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U evidenceops" --health-interval 5s --health-retries 12
+    steps:
+      # Pinned to a commit: a version tag can be moved to different code, a commit cannot.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: ruff check . && ruff format --check .
+      - run: mypy .
+      - run: bandit -q -c pyproject.toml *.py
+      - run: pip-audit -r requirements.txt
+      - run: python main.py steel  # the real UCI files, checked against fixed hashes
+      - run: python -m playwright install --with-deps chromium
+      - name: All tests, at least 80 percent of lines and branches
+        run: pytest --cov --cov-fail-under=80
+        env:
+          EVIDENCEOPS_TEST_DATABASE_URL: postgresql://evidenceops:only-for-this-test@127.0.0.1:5432/evidenceops
+      - run: python main.py eval
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --wait  # fails if the health check does not turn green
+      - run: docker compose exec -T app python main.py demo
+      - run: docker compose exec -T app python main.py report
+      - run: test "$(docker compose exec -T app id -u)" = "10001"  # not root

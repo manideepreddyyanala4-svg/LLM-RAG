@@ -1,42 +1,47 @@
+# docker compose up --build                                        the app
+# docker compose --profile ai up --build                           the app and Ollama
+# docker compose --profile postgres up --build                     the app and pgvector
 services:
-  evidenceops:
+  app:
     build: .
     ports:
-      - "127.0.0.1:${EVIDENCEOPS_HOST_PORT:-8000}:8000"
+      - "127.0.0.1:${EVIDENCEOPS_PORT:-8000}:8000"  # reachable from this computer only
     environment:
-      EVIDENCEOPS_TOKEN: ${EVIDENCEOPS_TOKEN:?Set a local access token}
-      EVIDENCEOPS_OPERATOR_TOKEN: ${EVIDENCEOPS_OPERATOR_TOKEN:?Set a separate operator token}
-      EVIDENCEOPS_APPROVAL_TOKEN: ${EVIDENCEOPS_APPROVAL_TOKEN:?Set a separate approval token}
-      EVIDENCEOPS_LOCAL_DIR: /app/data/local
+      EVIDENCEOPS_AI_ENABLED: ${EVIDENCEOPS_AI_ENABLED:-0}
+      EVIDENCEOPS_CHAT_MODEL: ${EVIDENCEOPS_CHAT_MODEL:-qwen3.5:4b}
+      EVIDENCEOPS_EMBED_MODEL: ${EVIDENCEOPS_EMBED_MODEL:-qwen3-embedding:0.6b}
+      EVIDENCEOPS_DATABASE_URL: ${EVIDENCEOPS_DATABASE_URL:-}
     volumes:
-      - ./EvidenceOps_Data_Starter/data:/app/EvidenceOps_Data_Starter/data:ro
-      - ./data/public:/app/data/public:ro
-      - ${EVIDENCEOPS_LOCAL_MOUNT:-./data/local}:/app/data/local
+      - storage:/storage
     read_only: true
+    tmpfs: [/tmp]
     init: true
-    tmpfs:
-      - /tmp
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  ollama:
+    profiles: [ai]
+    image: ollama/ollama:0.40.26
+    # Ollama shares the network of the app, so the app still talks to 127.0.0.1 only.
+    network_mode: "service:app"
+    volumes:
+      - models:/root/.ollama
+
   db:
-    profiles:
-      - postgres
-    image: pgvector/pgvector:0.8.7-pg17
+    profiles: [postgres]
+    image: pgvector/pgvector:1.0.0-pg18-trixie
     environment:
       POSTGRES_USER: evidenceops
       POSTGRES_DB: evidenceops
-      POSTGRES_PASSWORD: ${EVIDENCEOPS_PG_PASSWORD:-}
+      POSTGRES_PASSWORD: ${EVIDENCEOPS_PG_PASSWORD:-}  # PostgreSQL refuses to start while this is empty
     volumes:
-      - evidenceops_pg_data:/var/lib/postgresql/data
+      - postgres:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U evidenceops -d evidenceops"]
+      test: ["CMD-SHELL", "pg_isready -U evidenceops"]
       interval: 5s
-      timeout: 3s
       retries: 12
-    security_opt:
-      - no-new-privileges:true
 
 volumes:
-  evidenceops_pg_data:
+  storage:
+  models:
+  postgres:
